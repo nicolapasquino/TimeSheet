@@ -1,0 +1,10 @@
+streamlit>=1.50
+pandas>=2.0
+google-api-python-client>=2.100
+google-auth>=2.20
+google-auth-oauthlib>=1.2
+requests>=2.31
+openpyxl>=3.1
+Pillow  # conserva le immagini (es. loghi) nei file Excel compilati
+tomli; python_version < "3.11"
+tzdata  # necessario su Windows per i fusi orari (zoneinfo)

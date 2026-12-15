@@ -1,0 +1,87 @@
+# =====================================================================================
+#  COMPUTI ORARI — le righe del timesheet (pagina Timesheet e pagina Compila file)
+# =====================================================================================
+#  📌 PROMEMORIA: verifica "criterio" e "dubbi" di ogni computo; quando va bene imposta
+#     rivisto = true (oppure comunica le correzioni). Finché ci sono computi con
+#     rivisto = false l'app mostra il promemoria nella barra laterale.
+#
+#  Ogni [[computo]] è una riga del timesheet ed è formato da una o più [[computo.fonte]].
+#  Le ore di una riga sono l'unione degli eventi di tutte le sue fonti (le sovrapposizioni
+#  contano una volta). Un evento del progetto non viene mai contato in altre righe.
+#
+#  Campi di [[computo]]:
+#    id, nome         identificativo e nome mostrato
+#    sigla            abbreviazione usata nel dettaglio giornaliero (es. [P])
+#    righe_suggerite  parole cercate nelle etichette del file Excel per proporre la riga
+#    criterio, dubbi  descrizione e punti da verificare (mostrati nel promemoria)
+#    rivisto          true quando il criterio è stato verificato
+#  Campi di [[computo.fonte]]:
+#    calendari        nomi possibili del calendario Google (il primo caricato viene usato)
+#    filtro           "" = tutti gli eventi · "@progetto" = titolo che corrisponde al progetto
+#                     inserito nell'app · altro testo = titolo (alternative separate da |)
+#    modalita         confronto per il filtro: "Contiene" | "Parola intera" | "Uguale"
+#    escludi          titoli da escludere; "@progetto" = gli eventi del progetto
+#    escludi_modalita confronto per escludi (predefinito "Uguale")
+# =====================================================================================
+
+[generale]
+rivisto = false
+dubbi = [
+  "Eventi rifiutati: esclusi. Eventi «tutto il giorno»: esclusi (non hanno orario).",
+  "Sovrapposizioni tra righe diverse (es. progetto e lezione alla stessa ora): ora vengono solo SEGNALATE e le ore restano in entrambe le righe.",
+  "Arrotondamento delle ore giornaliere: quello scelto nell'app (predefinito: nessuno).",
+  "Serve un tetto massimo di ore al giorno o al mese? (ora nessuno)",
+  "Ore in weekend e festivi: ora solo segnalate, non escluse.",
+]
+
+[[computo]]
+id = "progetto"
+nome = "Attività svolte sul progetto"
+sigla = "P"
+righe_suggerite = ["ricerca industriale", "ore progetto", "progetto", "ricerca"]
+criterio = "Eventi di «Progetti Ricerca» il cui titolo corrisponde al nome del progetto inserito."
+dubbi = [
+  "Le ore vanno ripartite tra «Ricerca industriale» e «Sviluppo sperimentale»? Con quale regola?",
+]
+rivisto = false
+  [[computo.fonte]]
+  calendari = ["Progetti Ricerca"]
+  filtro = "@progetto"
+
+[[computo]]
+id = "altri_progetti"
+nome = "Attività svolte su altri progetti"
+sigla = "AP"
+righe_suggerite = ["altri progetti", "altro progetto", "progetti finanziati"]
+criterio = "Eventi di «Progetti Ricerca» esclusi quelli del progetto e quelli dal titolo «Ricerca»."
+dubbi = [
+  "Il titolo «Ricerca» va escluso solo se identico (come ora) o anche se contenuto (es. «Ricerca bibliografica», che ora finisce in questa riga)?",
+]
+rivisto = false
+  [[computo.fonte]]
+  calendari = ["Progetti Ricerca"]
+  escludi = ["@progetto", "Ricerca"]
+
+[[computo]]
+id = "altre_attivita"
+nome = "Attività ordinarie"
+sigla = "AO"
+righe_suggerite = ["altre attivit", "istituzional", "didattic"]
+criterio = "Ricerca generica (eventi «Ricerca» di Progetti Ricerca) + attività istituzionale (Università) + didattica (Orario ufficiale corsi, Didattica, Corsi)."
+dubbi = [
+  "Lezioni presenti sia in «Orario ufficiale corsi» sia in «Didattica»/«Corsi» contano una volta (unione degli orari): va bene?",
+]
+rivisto = false
+  [[computo.fonte]]
+  calendari = ["Progetti Ricerca"]
+  filtro = "Ricerca"
+  modalita = "Uguale"
+  escludi = ["@progetto"]
+  [[computo.fonte]]
+  calendari = ["Università"]
+  [[computo.fonte]]
+  calendari = ["Didattica"]
+  [[computo.fonte]]
+  calendari = ["Orario ufficiale corsi", "Orario corsi MCE"]
+  [[computo.fonte]]
+  calendari = ["Corsi"]
